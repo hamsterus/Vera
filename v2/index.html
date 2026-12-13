@@ -177,6 +177,41 @@ h1{font-size:clamp(36px,10vw,54px);max-width:14ch;margin-bottom:22px}
  .slide.fact-slide .body{max-width:100%;font-size:15px;line-height:1.5;background:transparent}
 }
 
+
+/* FINAL IMAGE ALIGNMENT — flush right, no decorative brown/gold bars */
+.slide.fact-slide .art{
+  inset:0 0 0 auto !important;
+  left:auto !important;right:0 !important;
+  width:58% !important;height:100% !important;
+  object-fit:cover !important;object-position:right center !important;
+  border:0 !important;border-radius:0 !important;
+  -webkit-mask-image:none !important;mask-image:none !important;
+  transform:none !important;
+}
+.slide.fact-slide.active .art{transform:none !important}
+.slide.fact-slide .body{
+  border:0 !important;
+  padding-left:0 !important;
+  background:none !important;
+  box-shadow:none !important;
+}
+.slide.fact-slide .topline .rule{display:none !important}
+.slide.fact-slide .topline{gap:0}
+.slide.fact-slide:before{
+  background:linear-gradient(90deg,#061e18 0%,rgba(6,30,24,.98) 32%,rgba(6,30,24,.72) 48%,rgba(6,30,24,.08) 74%,transparent 100%) !important;
+}
+@media(max-width:700px){
+ .slide.fact-slide .art{
+   inset:0 0 auto auto !important;left:auto !important;right:0 !important;
+   width:58% !important;height:57% !important;
+   object-fit:cover !important;object-position:right center !important;
+   -webkit-mask-image:none !important;mask-image:none !important;
+ }
+ .slide.fact-slide:before{
+   background:linear-gradient(0deg,#061e18 0%,rgba(6,30,24,.96) 36%,rgba(6,30,24,.28) 72%,rgba(6,30,24,.04) 100%) !important;
+ }
+}
+
 </style></head>
 <body><main class="stage" id="stage">
 <div class="progress"><i id="bar"></i></div>
