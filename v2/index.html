@@ -266,7 +266,7 @@ slides.forEach((s,i)=>{
  const mainContent=s.type==='question'
   ? '<div class="question-grid"><div class="question-copy"><h1>'+esc(s.title)+'</h1></div><div class="question-options">'+choices+'</div></div>'
   : '<h1>'+esc(s.title)+'</h1>'+body;
- el.innerHTML='<img class="art" src="../'+esc(s.type==='fact'?s.n+'.jpg':s.img)+'" alt="" loading="'+(i<3?'eager':'lazy')+'"><div class="eyemark">'+String(i+1).padStart(2,'0')+'</div><div class="content '+(s.type==='fact'?'fact':'question')+'"><div class="topline"><span class="rule"></span><span>'+esc(s.series)+'</span></div><div class="running">'+esc(s.running)+'</div><div class="meta">'+esc(s.meta)+'</div>'+mainContent+'</div>';
+ el.innerHTML='<img class="art" src="../'+esc(s.type==='fact'?(s.n===32?'32.png':s.n+'.jpg'):s.img)+'" alt="" loading="'+(i<3?'eager':'lazy')+'"><div class="eyemark">'+String(i+1).padStart(2,'0')+'</div><div class="content '+(s.type==='fact'?'fact':'question')+'"><div class="topline"><span class="rule"></span><span>'+esc(s.series)+'</span></div><div class="running">'+esc(s.running)+'</div><div class="meta">'+esc(s.meta)+'</div>'+mainContent+'</div>';
  root.appendChild(el);
  el.querySelectorAll(".answer").forEach(answer=>answer.addEventListener("click",()=>{answer.classList.add("chosen");setTimeout(next,180)}));
 });
@@ -279,7 +279,7 @@ document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)docu
 const ov=document.getElementById('overview');
 document.getElementById('overviewBtn').onclick=()=>ov.classList.add('open');document.getElementById('closeOverview').onclick=()=>ov.classList.remove('open');
 const thumbs=document.getElementById('thumbs');
-slides.forEach((s,i)=>{const b=document.createElement('button');b.className='thumb';b.innerHTML='<img src="../'+esc(s.type==='fact'?s.n+'.jpg':s.img)+'" loading="lazy"><span>'+String(i+1).padStart(2,'0')+' · '+esc(s.meta)+'</span>';b.onclick=()=>{show(i);ov.classList.remove('open')};thumbs.appendChild(b)});
+slides.forEach((s,i)=>{const b=document.createElement('button');b.className='thumb';b.innerHTML='<img src="../'+esc(s.type==='fact'?(s.n===32?'32.png':s.n+'.jpg'):s.img)+'" loading="lazy"><span>'+String(i+1).padStart(2,'0')+' · '+esc(s.meta)+'</span>';b.onclick=()=>{show(i);ov.classList.remove('open')};thumbs.appendChild(b)});
 document.addEventListener('keydown',e=>{if(ov.classList.contains('open')){if(e.key==='Escape')ov.classList.remove('open');return}if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);if(e.key.toLowerCase()==='o')ov.classList.add('open')});
 let touchX=0;document.addEventListener('touchstart',e=>touchX=e.changedTouches[0].screenX,{passive:true});document.addEventListener('touchend',e=>{const d=e.changedTouches[0].screenX-touchX;if(Math.abs(d)>55)(d<0?next:prev)()},{passive:true});
 </script><!-- GitHub Pages redeploy trigger -->
