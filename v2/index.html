@@ -213,69 +213,33 @@ h1{font-size:clamp(36px,10vw,54px);max-width:14ch;margin-bottom:22px}
 }
 
 
-/* FINAL ARTWORK CLEANUP
-   The PPTX export baked the slide canvas into each illustration.
-   Show only the right-hand artwork area; blend away white canvas and crop top/bottom bands. */
+/* CLEAN EXTRACTED SLIDE IMAGES — use original JPGs without PPTX canvas effects */
 .slide.fact-slide{background:#071d18 !important;overflow:hidden !important}
 .slide.fact-slide .art{
-  position:absolute !important;
-  z-index:1 !important;
-  top:0 !important;right:0 !important;bottom:0 !important;left:auto !important;
-  width:58% !important;height:100% !important;
-  object-fit:cover !important;
-  object-position:right center !important;
-  clip-path:inset(7% 0 7% 0) !important;
-  mix-blend-mode:multiply !important;
-  filter:brightness(1.42) contrast(1.08) !important;
-  opacity:1 !important;
-  border:0 !important;border-radius:0 !important;
-  -webkit-mask-image:none !important;mask-image:none !important;
-  transform:none !important;
+ position:absolute !important;z-index:0 !important;
+ top:6% !important;right:3% !important;bottom:6% !important;left:auto !important;
+ width:49% !important;height:88% !important;
+ object-fit:contain !important;object-position:right center !important;
+ background:transparent !important;border:0 !important;border-radius:0 !important;
+ clip-path:none !important;filter:none !important;mix-blend-mode:normal !important;
+ -webkit-mask-image:none !important;mask-image:none !important;
+ transform:none !important;opacity:1 !important;
 }
 .slide.fact-slide.active .art{transform:none !important}
-.slide.fact-slide:before{
-  z-index:2 !important;pointer-events:none !important;
-  background:linear-gradient(90deg,#061e18 0%,#061e18 36%,rgba(6,30,24,.94) 43%,rgba(6,30,24,.48) 51%,rgba(6,30,24,0) 68%) !important;
-}
-.slide.fact-slide:after{z-index:4 !important;pointer-events:none !important}
-.slide.fact-slide .content{
-  position:relative !important;z-index:5 !important;
-  width:min(43%,680px) !important;max-width:43% !important;
-  margin:0 auto 0 0 !important;padding:0 clamp(16px,2vw,30px) 0 0 !important;
-  background:transparent !important;border:0 !important;box-shadow:none !important;
-}
-.slide.fact-slide .content h1{max-width:12ch !important}
-.slide.fact-slide .body{
-  max-width:52ch !important;
-  border:0 !important;border-left:0 !important;
-  padding:0 !important;margin-left:0 !important;
-  background:transparent !important;box-shadow:none !important;
-}
+.slide.fact-slide:before{z-index:1 !important;pointer-events:none !important;background:linear-gradient(90deg,#061e18 0%,#061e18 40%,rgba(6,30,24,.82) 48%,rgba(6,30,24,0) 68%) !important}
+.slide.fact-slide:after{z-index:2 !important;pointer-events:none !important}
+.slide.fact-slide .content{position:relative !important;z-index:3 !important;width:min(47%,700px) !important;max-width:47% !important;margin:0 auto 0 0 !important;padding:0 clamp(16px,2vw,30px) 0 0 !important;background:transparent !important;border:0 !important;box-shadow:none !important}
+.slide.fact-slide .body{max-width:52ch !important;border:0 !important;padding:0 !important;margin-left:0 !important;background:transparent !important;box-shadow:none !important}
 .slide.fact-slide .topline .rule{display:none !important}
 .slide.fact-slide .topline{gap:0 !important}
-.slide.fact-slide .content:before,.slide.fact-slide .content:after,
-.slide.fact-slide .body:before,.slide.fact-slide .body:after{display:none !important}
 @media(max-width:700px){
-  .slide.fact-slide{align-items:flex-end !important}
-  .slide.fact-slide .art{
-    top:0 !important;right:0 !important;left:auto !important;bottom:auto !important;
-    width:100% !important;height:55% !important;
-    object-fit:cover !important;object-position:right 38% !important;
-    clip-path:inset(5% 0 0 0) !important;
-    mix-blend-mode:multiply !important;filter:brightness(1.38) contrast(1.08) !important;
-  }
-  .slide.fact-slide:before{
-    background:linear-gradient(0deg,#061e18 0%,#061e18 39%,rgba(6,30,24,.9) 50%,rgba(6,30,24,.18) 76%,rgba(6,30,24,0) 100%) !important;
-  }
-  .slide.fact-slide .content{
-    width:100% !important;max-width:100% !important;
-    max-height:calc(100dvh - 190px) !important;
-    margin:0 !important;padding:0 !important;overflow:hidden !important;
-  }
-  .slide.fact-slide .content h1{max-width:15ch !important;margin-top:0 !important}
-  .slide.fact-slide .body{max-width:100% !important;font-size:15px !important;line-height:1.5 !important}
+ .slide.fact-slide{align-items:flex-end !important}
+ .slide.fact-slide .art{top:5% !important;right:2% !important;left:auto !important;bottom:auto !important;width:96% !important;height:43% !important;object-fit:contain !important;object-position:center top !important}
+ .slide.fact-slide:before{background:linear-gradient(0deg,#061e18 0%,#061e18 43%,rgba(6,30,24,.82) 56%,rgba(6,30,24,0) 78%) !important}
+ .slide.fact-slide .content{width:100% !important;max-width:100% !important;max-height:calc(100dvh - 190px) !important;margin:0 !important;padding:0 !important;overflow:hidden !important}
+ .slide.fact-slide .content h1{max-width:15ch !important;margin-top:0 !important}
+ .slide.fact-slide .body{max-width:100% !important;font-size:15px !important;line-height:1.5 !important}
 }
-
 </style></head>
 <body><main class="stage" id="stage">
 <div class="progress"><i id="bar"></i></div>
@@ -302,7 +266,7 @@ slides.forEach((s,i)=>{
  const mainContent=s.type==='question'
   ? '<div class="question-grid"><div class="question-copy"><h1>'+esc(s.title)+'</h1></div><div class="question-options">'+choices+'</div></div>'
   : '<h1>'+esc(s.title)+'</h1>'+body;
- el.innerHTML='<img class="art" src="../'+esc(s.img)+'" alt="" loading="'+(i<3?'eager':'lazy')+'"><div class="eyemark">'+String(i+1).padStart(2,'0')+'</div><div class="content '+(s.type==='fact'?'fact':'question')+'"><div class="topline"><span class="rule"></span><span>'+esc(s.series)+'</span></div><div class="running">'+esc(s.running)+'</div><div class="meta">'+esc(s.meta)+'</div>'+mainContent+'</div>';
+ el.innerHTML='<img class="art" src="../'+esc(s.type==='fact'?s.n+'.jpg':s.img)+'" alt="" loading="'+(i<3?'eager':'lazy')+'"><div class="eyemark">'+String(i+1).padStart(2,'0')+'</div><div class="content '+(s.type==='fact'?'fact':'question')+'"><div class="topline"><span class="rule"></span><span>'+esc(s.series)+'</span></div><div class="running">'+esc(s.running)+'</div><div class="meta">'+esc(s.meta)+'</div>'+mainContent+'</div>';
  root.appendChild(el);
  el.querySelectorAll(".answer").forEach(answer=>answer.addEventListener("click",()=>{answer.classList.add("chosen");setTimeout(next,180)}));
 });
@@ -315,7 +279,7 @@ document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)docu
 const ov=document.getElementById('overview');
 document.getElementById('overviewBtn').onclick=()=>ov.classList.add('open');document.getElementById('closeOverview').onclick=()=>ov.classList.remove('open');
 const thumbs=document.getElementById('thumbs');
-slides.forEach((s,i)=>{const b=document.createElement('button');b.className='thumb';b.innerHTML='<img src="../'+esc(s.img)+'" loading="lazy"><span>'+String(i+1).padStart(2,'0')+' · '+esc(s.meta)+'</span>';b.onclick=()=>{show(i);ov.classList.remove('open')};thumbs.appendChild(b)});
+slides.forEach((s,i)=>{const b=document.createElement('button');b.className='thumb';b.innerHTML='<img src="../'+esc(s.type==='fact'?s.n+'.jpg':s.img)+'" loading="lazy"><span>'+String(i+1).padStart(2,'0')+' · '+esc(s.meta)+'</span>';b.onclick=()=>{show(i);ov.classList.remove('open')};thumbs.appendChild(b)});
 document.addEventListener('keydown',e=>{if(ov.classList.contains('open')){if(e.key==='Escape')ov.classList.remove('open');return}if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);if(e.key.toLowerCase()==='o')ov.classList.add('open')});
 let touchX=0;document.addEventListener('touchstart',e=>touchX=e.changedTouches[0].screenX,{passive:true});document.addEventListener('touchend',e=>{const d=e.changedTouches[0].screenX-touchX;if(Math.abs(d)>55)(d<0?next:prev)()},{passive:true});
 </script><!-- GitHub Pages redeploy trigger -->
