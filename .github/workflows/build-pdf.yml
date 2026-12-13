@@ -1,0 +1,85 @@
+name: Build presentation PDF
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'v2/index.html'
+      - '*.jpg'
+      - '*.png'
+      - '.github/workflows/build-pdf.yml'
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+      - name: Render all slides to PDF
+        run: |
+          cat > render.cjs <<'EOF'
+          const { chromium } = require('playwright');
+          const path = require('path');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage({viewport:{width:1600,height:900}, deviceScaleFactor:1});
+            await page.goto('file://' + path.resolve('v2/index.html'), {waitUntil:'networkidle'});
+            await page.evaluate(async () => {
+              document.querySelectorAll('#slides img').forEach(img => img.loading='eager');
+              await Promise.all([...document.querySelectorAll('#slides img')].map(img =>
+                img.decode().catch(() => new Promise(resolve => {img.onload=resolve; img.onerror=resolve;}))
+              ));
+              await document.fonts.ready;
+              const host=document.createElement('div');
+              host.id='pdf-export';
+              const slides=[...document.querySelectorAll('#slides .slide')];
+              slides.forEach((slide,i)=>{
+                const sheet=document.createElement('section');
+                sheet.className='pdf-page';
+                const clone=slide.cloneNode(true);
+                clone.classList.add('active');
+                clone.querySelectorAll('img').forEach(img=>{img.loading='eager';});
+                sheet.appendChild(clone);
+                ['.brand','.festive-lights','.snow','.footer'].forEach(sel=>{
+                  const el=document.querySelector(sel);
+                  if(el) sheet.appendChild(el.cloneNode(true));
+                });
+                const counter=document.createElement('div');
+                counter.className='pdf-counter';
+                counter.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+                sheet.appendChild(counter);
+                host.appendChild(sheet);
+              });
+              document.body.innerHTML='';
+              document.body.appendChild(host);
+              const style=document.createElement('style');
+              style.textContent=`
+                @page { size: 13.333in 7.5in; margin:0 }
+                html,body { margin:0!important; padding:0!important; width:100%!important; height:auto!important; overflow:visible!important; background:#09251f!important; print-color-adjust:exact!important; -webkit-print-color-adjust:exact!important }
+                #pdf-export { width:1600px }
+                .pdf-page { position:relative; width:1600px; height:900px; overflow:hidden; page-break-after:always; break-after:page; background:#09251f; isolation:isolate; }
+                .pdf-page:last-child { page-break-after:auto; break-after:auto }
+                .pdf-page .slide { position:absolute!important; inset:0!important; display:flex!important; width:100%!important; height:100%!important; opacity:1!important; visibility:visible!important; transform:none!important; padding:80px 112px!important; overflow:hidden!important; }
+                .pdf-page .slide .content { overflow:hidden!important; max-height:700px!important; }
+                .pdf-page .slide .art { animation:none!important; transform:none!important; }
+                .pdf-page .brand,.pdf-page .festive-lights,.pdf-page .snow,.pdf-page .footer { position:absolute!important; }
+                .pdf-page .controls,.pdf-page .counter,.pdf-page .progress,.pdf-page .hint,.pdf-page .overview { display:none!important }
+                .pdf-counter { position:absolute; right:55px; bottom:34px; z-index:20; color:#ffe09a; font:600 16px Manrope,sans-serif; letter-spacing:.12em }
+                * { animation:none!important; transition:none!important }
+              `;
+              document.head.appendChild(style);
+            });
+            await page.pdf({path:'Vera-Presentation.pdf', width:'13.333in', height:'7.5in', printBackground:true, preferCSSPageSize:true, displayHeaderFooter:false});
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          EOF
+          node render.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vera-Presentation-PDF
+          path: Vera-Presentation.pdf
+          retention-days: 7
