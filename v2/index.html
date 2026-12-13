@@ -90,13 +90,44 @@ h1{font-size:clamp(36px,10vw,54px);max-width:14ch;margin-bottom:22px}
 .answer-hint{margin:0 0 11px 2px;color:#ffe09a;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
 .answer.chosen{background:linear-gradient(105deg,#b43c3e,#8b3038);border-color:#ffe09a}
 @media(max-width:700px){.festive-lights{height:16px}.snow{opacity:.35}.answer-hint{font-size:8px;margin-bottom:8px}.answer:after{font-size:16px}}
+
+/* LAYOUT REFINEMENT: question choices beside the prompt; fact artwork stays clear */
+.question.content{width:min(1240px,90vw);max-height:calc(100dvh - 190px)}
+.question-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);align-items:center;gap:clamp(34px,6vw,92px)}
+.question-copy h1{max-width:15ch;margin:0;font-size:clamp(38px,4.7vw,72px)}
+.question-options .answers{max-width:none;margin-top:0;gap:12px}
+.question-options .answer-hint{margin-bottom:14px}
+.slide.fact-slide{background:radial-gradient(ellipse at 75% 48%,#15513d 0%,#0b3429 42%,#08271f 100%)}
+.slide.fact-slide:before{background:linear-gradient(90deg,rgba(5,35,27,.12),rgba(5,35,27,0) 48%,rgba(5,35,27,.04))}
+.slide.fact-slide:after{z-index:1;pointer-events:none;opacity:.07}
+.slide.fact-slide .art{z-index:0;inset:5% 3% 7% auto;width:47%;height:88%;object-fit:contain;object-position:center;background:transparent;transform:none;filter:none}
+.slide.fact-slide.active .art{transform:none}
+.slide.fact-slide .content{z-index:2;width:min(52%,720px);margin:0 auto 0 0;max-height:calc(100dvh - 190px);padding-right:clamp(18px,3vw,48px)}
+.slide.fact-slide .content h1{max-width:13ch}
+.slide.fact-slide .body{max-width:52ch}
+.footer{justify-content:space-between}
+.footer .signature{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffe09a;font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:none}
+@media(max-width:700px){
+ .question.content{width:100%;max-height:calc(100dvh - 210px)}
+ .question-grid{grid-template-columns:1fr;gap:20px;align-items:start}
+ .question-copy h1{font-size:clamp(32px,8.8vw,48px);max-width:16ch}
+ .question-options .answers{gap:8px}
+ .question-options .answer-hint{margin-bottom:8px}
+ .slide.fact-slide{align-items:flex-end}
+ .slide.fact-slide .art{inset:58px 8px auto auto;width:43%;height:31%;object-fit:contain;object-position:center}
+ .slide.fact-slide .content{width:100%;max-height:calc(100dvh - 210px);margin:0;padding:0;overflow:auto}
+ .slide.fact-slide .content h1{max-width:15ch;margin-top:34vh;font-size:clamp(31px,8.5vw,47px)}
+ .slide.fact-slide .body{max-width:100%;font-size:15px;line-height:1.5}
+ .footer .signature{font-size:8px;letter-spacing:.04em}
+ .footer span:first-child,.footer span:last-child{max-width:28%;font-size:6px;letter-spacing:.07em}
+}
 </style></head>
 <body><main class="stage" id="stage">
 <div class="progress"><i id="bar"></i></div>
 <div class="brand"><span class="brandmark"></span><span>Russische Winter · Kultur & Tradition</span></div><div class="festive-lights" aria-hidden="true"></div><div class="snow" aria-hidden="true"></div>
 <div class="hint">← → / SPACE · NAVIGATION</div><div id="slides"></div>
 <div class="counter"><b id="current">01</b> <span id="total">49</span></div>
-<div class="footer"><span>РОЖДЕСТВО · НОВЫЙ ГОД</span><span>WEIHNACHTEN & NEUJAHR IN RUSSLAND</span></div>
+<div class="footer"><span>РОЖДЕСТВО · НОВЫЙ ГОД</span><span class="signature">by Vera Jacquet</span><span>WEIHNACHTEN & NEUJAHR IN RUSSLAND</span></div>
 <div class="controls">
 <button class="ctrl" id="overviewBtn" aria-label="Folienübersicht" title="Übersicht"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
 <button class="ctrl" id="prev" aria-label="Zurück" title="Zurück"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -110,10 +141,13 @@ const slides=[{"n":1,"img":"bg1.png","meta":"FRAGE 01 / 25","type":"question","s
 const root=document.getElementById('slides');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 slides.forEach((s,i)=>{
- const el=document.createElement('section');el.className='slide'+(i===0?' active':'');el.dataset.index=i;
+ const el=document.createElement('section');el.className='slide'+(i===0?' active':'')+(s.type==='fact'?' fact-slide':'');el.dataset.index=i;
  const choices=s.options.length?'<div class="answer-hint">✦ WÄHLE DEINE ANTWORT · WEITER GEHT’S ✦</div><div class="answers">'+s.options.map((o,j)=>'<button type="button" class="answer"><span class="letter">'+String.fromCharCode(65+j)+'</span><span>'+esc(o.replace(/^[ABC]\.\s*/,''))+'</span></button>').join('')+'</div>':'';
  const body=s.body?'<div class="body">'+esc(s.body)+'</div>':'';
- el.innerHTML='<img class="art" src="../'+esc(s.img)+'" alt="" loading="'+(i<3?'eager':'lazy')+'"><div class="eyemark">'+String(i+1).padStart(2,'0')+'</div><div class="content '+(s.type==='fact'?'fact':'question')+'"><div class="topline"><span class="rule"></span><span>'+esc(s.series)+'</span></div><div class="running">'+esc(s.running)+'</div><div class="meta">'+esc(s.meta)+'</div><h1>'+esc(s.title)+'</h1>'+body+choices+'</div>';
+ const mainContent=s.type==='question'
+  ? '<div class="question-grid"><div class="question-copy"><h1>'+esc(s.title)+'</h1></div><div class="question-options">'+choices+'</div></div>'
+  : '<h1>'+esc(s.title)+'</h1>'+body;
+ el.innerHTML='<img class="art" src="../'+esc(s.img)+'" alt="" loading="'+(i<3?'eager':'lazy')+'"><div class="eyemark">'+String(i+1).padStart(2,'0')+'</div><div class="content '+(s.type==='fact'?'fact':'question')+'"><div class="topline"><span class="rule"></span><span>'+esc(s.series)+'</span></div><div class="running">'+esc(s.running)+'</div><div class="meta">'+esc(s.meta)+'</div>'+mainContent+'</div>';
  root.appendChild(el);
  el.querySelectorAll(".answer").forEach(answer=>answer.addEventListener("click",()=>{answer.classList.add("chosen");setTimeout(next,180)}));
 });
