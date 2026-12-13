@@ -2,11 +2,6 @@ name: Build presentation PDF
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'v2/index.html'
-      - '*.jpg'
-      - '*.png'
-      - '.github/workflows/build-pdf.yml'
 jobs:
   pdf:
     runs-on: ubuntu-latest
